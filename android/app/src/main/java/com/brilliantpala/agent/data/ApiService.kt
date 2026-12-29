@@ -132,13 +132,13 @@ fun chatStream(baseUrl: String, request: ChatWireRequest): Flow<ChatStreamEvent>
     val body = apiJson.encodeToString(ChatWireRequest.serializer(), request)
     sseFlow("$baseUrl/chat", body).collect { payload ->
         val obj = runCatching { apiJson.parseToJsonElement(payload).jsonObject }.getOrNull() ?: return@collect
-        fun str(key: String) = obj[key]?.jsonPrimitive?.contentOrNull() ?: ""
+        fun str(key: String) = obj[key]?.jsonPrimitive?.contentOrNull ?: ""
         emit(
             ChatStreamEvent(
                 type = str("type"),
                 delta = str("content").ifEmpty { str("delta") },
                 tool = str("tool"),
-                finishReason = obj["finish_reason"]?.jsonPrimitive?.contentOrNull()
+                finishReason = obj["finish_reason"]?.jsonPrimitive?.contentOrNull
             )
         )
     }
@@ -148,7 +148,7 @@ fun chatStream(baseUrl: String, request: ChatWireRequest): Flow<ChatStreamEvent>
 fun agentEventStream(baseUrl: String, taskId: String): Flow<AgentEventWire> = flow {
     sseFlow("$baseUrl/agent/$taskId/events", null).collect { payload ->
         val obj = runCatching { apiJson.parseToJsonElement(payload).jsonObject }.getOrNull() ?: return@collect
-        val type = obj["type"]?.jsonPrimitive?.contentOrNull() ?: ""
+        val type = obj["type"]?.jsonPrimitive?.contentOrNull ?: ""
         val data = mutableMapOf<String, String>()
         obj["data"]?.let { el ->
             runCatching {
