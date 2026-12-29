@@ -1,0 +1,20 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Local backend state and secrets — never commit
+backend/.env
+backend/data/
+backend/workspaces/
+.env
+
+# Android build outputs & signing material — never commit
+*.keystore
+android/keystore.properties
+android/app/build/
+android/.gradle/
+android/local.properties
+*.apk
+*.aab
