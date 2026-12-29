@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.Extension
-import androidx.compose.material.icons.filled.GitHub
+import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.ModelTraining
 import androidx.compose.material.icons.filled.Settings
@@ -40,7 +40,7 @@ private val TABS = listOf(
     Tab("chat", "Chat", Icons.Default.Chat),
     Tab("agent", "Agent", Icons.Default.SmartToy),
     Tab("browser", "Browser", Icons.Default.Web),
-    Tab("github", "GitHub", Icons.Default.GitHub),
+    Tab("github", "GitHub", Icons.Default.Code),
     Tab("plugins", "Plugins", Icons.Default.Extension),
     Tab("memory", "Memory", Icons.Default.Memory),
     Tab("models", "Models", Icons.Default.ModelTraining),
