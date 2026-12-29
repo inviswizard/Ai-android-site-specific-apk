@@ -168,5 +168,3 @@ fun agentEventStream(baseUrl: String, taskId: String): Flow<AgentEventWire> = fl
     }
 }
 
-private fun kotlinx.serialization.json.JsonPrimitive?.contentOrNull(): String? =
-    this?.let { if (it.isString) it.content else it.content }

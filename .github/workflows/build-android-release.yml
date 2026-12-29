@@ -121,11 +121,34 @@ jobs:
             gradle wrapper --gradle-version 8.9 --distribution-type bin
           fi
           chmod +x gradlew
+          GRADLE_ARGS=""
           if [ -n "${{ inputs.backend_url }}" ]; then
-            ./gradlew --no-daemon testDebugUnitTest assembleRelease -PBACKEND_URL="${{ inputs.backend_url }}"
-          else
-            ./gradlew --no-daemon testDebugUnitTest assembleRelease
+            GRADLE_ARGS="-PBACKEND_URL=${{ inputs.backend_url }}"
           fi
+          set -o pipefail
+          ./gradlew --no-daemon testDebugUnitTest assembleRelease $GRADLE_ARGS 2>&1 | tee build.log
+
+      # Surface the first compiler/Gradle errors as check annotations (readable via the API
+      # even when raw step logs cannot be downloaded).
+      - name: Surface compile errors
+        if: failure()
+        working-directory: android
+        run: |
+          python3 - <<'PY'
+          import pathlib, re
+          p = pathlib.Path("build.log")
+          lines = []
+          if p.exists():
+              for raw in p.read_text(errors="ignore").splitlines():
+                  s = raw.strip()
+                  if re.match(r"(e: |w: .*error|.*error:|FAILURE:Build|What went wrong|Could not|Execution failed|Unresolved reference)", s):
+                      lines.append(s)
+          for line in lines[:8]:
+              msg = line.replace("%", "%25").replace("\r", "")
+              print(f"::error::Compile: {msg}")
+          if not lines:
+              print("::error::Compile failed with no matched error lines (see build.log in the full job log)")
+          PY
 
       - name: Prepare APK asset
         run: |
